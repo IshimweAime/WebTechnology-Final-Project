@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Customers</h2>
+  <a class="btn" href="{% url 'customers_create' %}">+ New Customer</a>
+</div>
+
+<table>
+  <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for c in customers %}
+    <tr>
+      <td>{{ c.name }}</td>
+      <td>{{ c.email }}</td>
+      <td>{{ c.phone }}</td>
+      <td>
+        <a class="btn" href="{% url 'customers_edit' c.id %}">Edit</a>
+        <a class="btn" href="{% url 'customers_delete' c.id %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Order #{{ order.id }} - {{ order.customer.name }}</h2>
+  <p>Status: <b>{{ order.status }}</b></p>
+  <p>Total: <b id="orderTotal">{{ order.total_amount }}</b></p>
+</div>
+
+<div class="card">
+  <h3>Add item (AJAX)</h3>
+
+  <input id="searchBox" placeholder="Search product name..." />
+  <div id="searchResults"></div>
+
+  <input id="qty" type="number" value="1" min="1" />
+  <button class="btn" id="addBtn" disabled>Add to order</button>
+
+  <p id="msg"></p>
+</div>
+
+<div class="card">
+  <h3>Items</h3>
+  <table>
+    <thead><tr><th>Product</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead>
+    <tbody id="itemsTable">
+      {% for i in items %}
+      <tr>
+        <td>{{ i.product.name }}</td>
+        <td>{{ i.quantity }}</td>
+        <td>{{ i.unit_price }}</td>
+        <td>{{ i.line_total }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+let selectedProductId = null;
+
+const searchBox = document.getElementById("searchBox");
+const resultsDiv = document.getElementById("searchResults");
+const addBtn = document.getElementById("addBtn");
+const qty = document.getElementById("qty");
+const msg = document.getElementById("msg");
+const itemsTable = document.getElementById("itemsTable");
+const orderTotal = document.getElementById("orderTotal");
+
+searchBox.addEventListener("input", async () => {
+  const q = searchBox.value.trim();
+  if (!q) { resultsDiv.innerHTML = ""; addBtn.disabled = true; return; }
+
+  const res = await fetch("{% url 'ajax_product_search' %}?q=" + encodeURIComponent(q));
+  const data = await res.json();
+
+  resultsDiv.innerHTML = data.results.map(p =>
+    `<div style="padding:6px;border:1px solid #ddd;margin:4px;cursor:pointer"
+          onclick="selectProduct(${p.id}, '${p.name.replaceAll("'", "\\'")}')">
+      ${p.name} | price: ${p.price} | stock: ${p.stock_qty}
+     </div>`
+  ).join("");
+});
+
+window.selectProduct = (id, name) => {
+  selectedProductId = id;
+  msg.textContent = "Selected: " + name;
+  addBtn.disabled = false;
+};
+
+addBtn.addEventListener("click", async () => {
+  msg.textContent = "";
+  const fd = new FormData();
+  fd.append("product_id", selectedProductId);
+  fd.append("quantity", qty.value);
+
+  const res = await fetch("{% url 'ajax_add_order_item' order.id %}", {
+    method: "POST",
+    headers: { "X-CSRFToken": "{{ csrf_token }}" },
+    body: fd
+  });
+
+  const data = await res.json();
+  if (!res.ok) { msg.textContent = data.error || "Error"; return; }
+
+  itemsTable.insertAdjacentHTML("beforeend",
+    `<tr>
+      <td>${data.item.product}</td>
+      <td>${data.item.quantity}</td>
+      <td>${data.item.unit_price}</td>
+      <td>${data.item.line_total}</td>
+     </tr>`
+  );
+
+  orderTotal.textContent = data.order_total;
+  msg.textContent = "Item added!";
+});
+</script>
+{% endblock %}

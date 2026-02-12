@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<h2>Dashboard</h2>
+
+<div class="grid">
+  <div class="card"><canvas id="salesTrend"></canvas></div>
+  <div class="card"><canvas id="topProducts"></canvas></div>
+  <div class="card"><canvas id="ordersStatus"></canvas></div>
+  <div class="card"><canvas id="revCategory"></canvas></div>
+</div>
+
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}
