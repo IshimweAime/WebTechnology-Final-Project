@@ -78,11 +78,11 @@ WSGI_APPLICATION = 'Finalproject.wsgi.application'
 
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": "Sales_Management",
-        "USER": "aimecesar5@gmail.com",
-        "PASSWORD": "aimecesar5",
-        "HOST": "YOUR_RDS_ENDPOINT",
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": "djangodb",
+        "USER": "admin",
+        "PASSWORD": PASSWORD,
+        "HOST": "djangoawsdb.c9u0ucy2umao.ap-south-1.rds.amazonaws.com",
         "PORT": "3306",
         
     }
@@ -129,6 +129,7 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
 
 
 
